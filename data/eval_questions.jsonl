@@ -13,3 +13,38 @@
 {"question": "注塑件边上多了一圈薄薄的毛边，怎么解决？", "source": "injection_im250.md", "section": "5. 常见成型缺陷与对策"}
 {"question": "注塑机报液压油温度太高，要检查什么？", "source": "injection_im250.md", "section": "6. 报警代码"}
 {"question": "料筒还没热透就转螺杆会有什么后果？", "source": "injection_im250.md", "section": "3. 开机流程"}
+{"question": "这台加工中心最多能装几把刀，换一次刀要多久？", "source": "cnc_hr850.md", "section": "2. 主要技术参数"}
+{"question": "加工中心关机前，Z 轴和工作台要停在什么位置？", "source": "cnc_hr850.md", "section": "3. 开机与关机流程"}
+{"question": "切削液兑多浓合适，拿什么测？", "source": "cnc_hr850.md", "section": "4. 日常保养"}
+{"question": "主轴径向跳动多久查一次，标准是多少？", "source": "cnc_hr850.md", "section": "4. 日常保养"}
+{"question": "想把润滑泵打油的间隔调长一点，改哪个参数？", "source": "cnc_hr850.md", "section": "5. 润滑系统"}
+{"question": "ALM 2010 是什么报警？", "source": "cnc_hr850.md", "section": "6. 报警代码表"}
+{"question": "Z 轴跟随误差报警，除了查润滑还要查什么？", "source": "cnc_hr850.md", "section": "6. 报警代码表"}
+{"question": "刀具寿命到了，换完刀还要做什么操作？", "source": "cnc_hr850.md", "section": "6. 报警代码表"}
+{"question": "铣完的工件表面有一圈圈波纹，怎么处理？", "source": "cnc_hr850.md", "section": "7. 常见故障排除"}
+{"question": "换刀的时候咔咔响，先查什么？", "source": "cnc_hr850.md", "section": "7. 常见故障排除"}
+{"question": "保修期内主轴坏了，能不能自己拆开修？", "source": "cnc_hr850.md", "section": "8. 维修联系方式"}
+{"question": "操作加工中心的时候能不能戴手套？", "source": "cnc_hr850.md", "section": "1. 安全须知"}
+{"question": "AGV 前面突然有人，离多近它会停下来？", "source": "agv_t300.md", "section": "1. 安全规范"}
+{"question": "AGV 开电以后要等多久才能接任务？", "source": "agv_t300.md", "section": "3. 日常操作"}
+{"question": "AGV 电池要在仓库放两个月不用，要注意什么？", "source": "agv_t300.md", "section": "4. 充电与电池管理"}
+{"question": "AGV 报 E08 怎么处理？", "source": "agv_t300.md", "section": "5. 报警代码表"}
+{"question": "驱动轮上缠了塑料膜，AGV 会报什么故障？", "source": "agv_t300.md", "section": "5. 报警代码表"}
+{"question": "AGV 电池太烫报警了要怎么办？", "source": "agv_t300.md", "section": "5. 报警代码表"}
+{"question": "AGV 顶升的丝杆用什么润滑？", "source": "agv_t300.md", "section": "6. 维护保养"}
+{"question": "AGV 能爬多陡的坡？", "source": "agv_t300.md", "section": "2. 主要参数"}
+{"question": "这台注塑机锁模力多大，能装多厚的模具？", "source": "injection_im250.md", "section": "2. 主要参数"}
+{"question": "ABS 料打之前要不要烘？", "source": "injection_im250.md", "section": "4. 常用物料工艺参数"}
+{"question": "产品厚的地方表面凹下去一块，怎么调？", "source": "injection_im250.md", "section": "5. 常见成型缺陷与对策"}
+{"question": "打开安全门以后模具还能合上，怎么办？", "source": "injection_im250.md", "section": "1. 安全须知"}
+{"question": "注塑机的液压油多久换一次，要换多少？", "source": "injection_im250.md", "section": "7. 维护保养"}
+{"question": "注塑机报 A11 是什么意思？", "source": "injection_im250.md", "section": "6. 报警代码"}
+{"question": "注塑机开机后对空射胶，要看什么？", "source": "injection_im250.md", "section": "3. 开机流程"}
+{"question": "注塑件冷却以后翘起来了，怎么办？", "source": "injection_im250.md", "section": "5. 常见成型缺陷与对策"}
+{"question": "加工中心的导轨油箱有多大，用几号油？", "source": "cnc_hr850.md", "section": "5. 润滑系统"}
+{"question": "加工中心停三天以上不用，导轨要做什么处理？", "source": "cnc_hr850.md", "section": "3. 开机与关机流程"}
+{"question": "加工中心主轴温度报警，查哪些地方？", "source": "cnc_hr850.md", "section": "6. 报警代码表"}
+{"question": "AGV 充电桩的触点发黑了还能用吗？", "source": "agv_t300.md", "section": "4. 充电与电池管理"}
+{"question": "AGV 实际位置和码对不上，偏得很多，是什么原因？", "source": "agv_t300.md", "section": "5. 报警代码表"}
+{"question": "注塑机螺杆和料筒的间隙多大就该换螺杆了？", "source": "injection_im250.md", "section": "7. 维护保养"}
+{"question": "注塑件没打满，缺了一块，可能是哪些原因？", "source": "injection_im250.md", "section": "5. 常见成型缺陷与对策"}

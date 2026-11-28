@@ -34,7 +34,9 @@ answer with citations / schedule + trade-off explanation
 | `optimizer.py` | NSGA-II from scratch: fast non-dominated sorting, crowding distance, binary tournament, uniform crossover, mutation, elitism. Objectives: makespan and energy (processing + idle). Choices: knee point, fastest, or lowest-energy plan |
 | `agent.py` | Function-calling loop (max 6 steps), tool error handling, conversation memory, and a JSONL log of tool calls, latency and tokens |
 | `eval_rag.py` | Retrieval evaluation on hand-written questions phrased differently from the manuals: hit@1, hit@3, MRR |
-| `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs) and the evaluation questions |
+| `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion |
+| `run_experiments.py` | Retrieval comparison: chunk size 200 / 400 / 800 × vector / BM25 / hybrid on the 50 evaluation questions; writes `data/exp/results.md` |
+| `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs), 50 evaluation questions and 5 unanswerable questions |
 
 ## Run it
 
@@ -47,19 +49,35 @@ export DASHSCOPE_BASE_URL=https://...           # optional: your workspace's Ope
 
 python ingest.py      # build data/chunks.jsonl
 python eval_rag.py    # retrieval evaluation
+python run_experiments.py   # chunk size x retrieval method comparison
 python optimizer.py   # run the optimizer alone and save pareto.png
 python agent.py       # chat with the agent
 ```
 
 ## Results
 
-**Retrieval (`eval_rag.py`, 15 questions, text-embedding-v4, chunk size 400 / overlap 80):**
+**Retrieval comparison (`run_experiments.py`, 50 questions, text-embedding-v4, top-5).** A hit means the labeled manual section is retrieved.
 
-| hit@1 | hit@3 | MRR |
-|---|---|---|
-| 93% (14/15) | 93% | 0.93 |
+| chunk size | chunks | avg len | method | hit@1 | hit@3 | MRR |
+|---|---|---|---|---|---|---|
+| 200 | 36 | 184 | vector | **90%** | 98% | **0.94** |
+| 200 | 36 | 184 | BM25 | 74% | 88% | 0.81 |
+| 200 | 36 | 184 | hybrid (RRF) | 88% | 92% | 0.91 |
+| 400 | 27 | 225 | vector | 88% | 98% | 0.93 |
+| 400 | 27 | 225 | BM25 | 76% | 88% | 0.82 |
+| 400 | 27 | 225 | hybrid (RRF) | 86% | 94% | 0.91 |
+| 800 | 24 | 239 | vector | 88% | 98% | 0.93 |
+| 800 | 24 | 239 | BM25 | 74% | 90% | 0.83 |
+| 800 | 24 | 239 | hybrid (RRF) | 84% | 98% | 0.90 |
 
-The one miss is *"料筒还没热透就转螺杆会有什么后果？"* ("what happens if the screw turns before the barrel is fully heated?"). The answer is one sentence inside the start-up procedure section, but retrieval returns the material temperature table instead, because that table matches the "temperature" wording more closely. The corpus is small (27 chunks), so these numbers are optimistic. A larger question set and real manuals come next.
+What I learned:
+
+- **Hybrid retrieval did not beat pure vector retrieval here.** The questions are deliberately colloquial and share few words with the manuals (e.g. "导轨油用完了能不能拿液压油顶一下"), so BM25 ranks are noisy, and equal-weight RRF sometimes pushes down a correct vector top-1. BM25 did rescue keyword-heavy questions that vector search missed, such as "刀具寿命到了" and "料筒还没热透就转螺杆".
+- **Stopwords mattered for BM25.** Before filtering words like 的 / 什么 / 能, hybrid hit@1 was 80% / 84% / 84%; after, 88% / 86% / 84%.
+- **Chunk size barely matters for these manuals.** Most sections are shorter than 400 characters, so going from 400 to 800 only changes 27 → 24 chunks. Larger chunks also make a section-level hit easier, so these numbers do not show the cost of big chunks (longer context, less precise citations).
+- With 15 questions hit@1 was 93%; with 50 it is 88% (same setup). The earlier number was optimistic.
+
+Takeaway: whether to add BM25 depends on how real users ask. It should help with alarm codes and part numbers; for paraphrased questions, embeddings already do well. Next I would try weighted RRF or a reranker, and test on real manuals and real user questions.
 
 **Scheduling (`optimizer.py`):** when IM-2 is taken offline, molding becomes the bottleneck. The recommended plan moves from 21.5 h / 1324.1 kWh to 33.0 h / 1276.7 kWh.
 
@@ -72,6 +90,6 @@ Built with AI-assisted coding (Claude Code). I chose the problem and the archite
 ## Limitations and next steps
 
 - The three manuals are **synthetic sample documents** written for this project. Next step: real public equipment manuals (PDF parsing, page-level citations).
-- The evaluation set is small. Next steps: a larger question set, chunk-size comparison, hybrid BM25 + vector retrieval, reranking, and answer-level grading.
+- The 50 evaluation questions were written by the same author as the manuals, which biases the evaluation. Next steps: reranking, weighted fusion, answer-level grading, and a refusal test on `data/eval_unanswerable.jsonl`.
 - The scheduling model is simplified: jobs are independent, with no sequence-dependent setup or due dates.
 - Planned: FastAPI endpoint and Docker image.

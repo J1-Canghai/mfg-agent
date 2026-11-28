@@ -61,13 +61,13 @@ def split_long(text, size=CHUNK_SIZE, overlap=OVERLAP):
     return pieces
 
 
-def build_chunks(sections):
+def build_chunks(sections, size=CHUNK_SIZE, overlap=OVERLAP):
     chunks = []
     sec_no = {}
     for s in sections:
         stem = s["source"].removesuffix(".md")
         sec_no[stem] = sec_no.get(stem, 0) + 1
-        for i, piece in enumerate(split_long(s["text"]), start=1):
+        for i, piece in enumerate(split_long(s["text"], size, overlap), start=1):
             chunks.append({
                 "chunk_id": f"{stem}-{sec_no[stem]}-{i}",
                 "source": s["source"],
@@ -78,14 +78,19 @@ def build_chunks(sections):
     return chunks
 
 
-def main():
+def make_chunks(size=CHUNK_SIZE, overlap=OVERLAP, verbose=False):
+    """All manuals -> list of chunks. run_experiments.py calls this with other sizes."""
     sections = []
     for doc in load_docs(MANUAL_DIR):
         secs = split_sections(doc)
-        print(f"{doc['source']}: {len(secs)} sections")
+        if verbose:
+            print(f"{doc['source']}: {len(secs)} sections")
         sections.extend(secs)
+    return build_chunks(sections, size, overlap)
 
-    chunks = build_chunks(sections)
+
+def main():
+    chunks = make_chunks(verbose=True)
     with CHUNK_FILE.open("w", encoding="utf-8") as f:
         for c in chunks:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
