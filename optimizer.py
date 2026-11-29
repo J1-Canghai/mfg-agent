@@ -180,7 +180,11 @@ def optimize_schedule(unavailable_machines=None, priority="balanced", seed=0, n_
     down = set(unavailable_machines or [])
     unknown = down - {m["id"] for m in shop["machines"]}
     if unknown:
-        return {"error": f"unknown machines: {sorted(unknown)}"}
+        return {
+            "error": f"unknown machines: {sorted(unknown)}",
+            "valid_machines": {m["id"]: m["name"] for m in shop["machines"]},
+            "hint": "use ids from valid_machines and call again",
+        }
     machines = [m for m in shop["machines"] if m["id"] not in down]
     tasks = shop["tasks"]
     try:

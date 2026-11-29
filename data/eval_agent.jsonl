@@ -1,0 +1,43 @@
+{"id": "ma01", "category": "manual", "question": "ALM 2010 气压不足怎么处理？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma02", "category": "manual", "question": "AGV 报 E04 是什么意思？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma03", "category": "manual", "question": "注塑件表面有银白色条纹，怎么解决？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma04", "category": "manual", "question": "加工中心主轴温度一直在 65 度以上，要检查什么？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma05", "category": "manual", "question": "AGV 电池温度报警了怎么办？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma06", "category": "manual", "question": "注塑机报 A05 油温过高，要检查哪里？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma07", "category": "manual", "question": "加工中心的导轨油该加什么型号？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma08", "category": "manual", "question": "AGV 顶升货架顶不起来是什么原因？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "ma09", "category": "manual", "question": "注塑件边上有毛刺，参数怎么调？", "expect_tools": ["search_manual"], "allow_extra": []}
+{"id": "sh01", "category": "shop_info", "question": "车间里现在有哪些设备？", "expect_tools": ["get_shop_info"], "allow_extra": []}
+{"id": "sh02", "category": "shop_info", "question": "CNC-4 的加工功率是多少？", "expect_tools": ["get_shop_info"], "allow_extra": []}
+{"id": "sh03", "category": "shop_info", "question": "IM-3 是什么设备，速度多少？", "expect_tools": ["get_shop_info"], "allow_extra": []}
+{"id": "sh04", "category": "shop_info", "question": "T05 这个任务是什么，要多少工时？", "expect_tools": ["get_shop_info"], "allow_extra": []}
+{"id": "sh05", "category": "shop_info", "question": "哪台注塑机功率最低？", "expect_tools": ["get_shop_info"], "allow_extra": []}
+{"id": "su01", "category": "summary", "question": "现在铣削任务一共有几个？", "expect_tools": ["summarize_tasks"], "allow_extra": []}
+{"id": "su02", "category": "summary", "question": "注塑任务总共多少小时？", "expect_tools": ["summarize_tasks"], "allow_extra": []}
+{"id": "su03", "category": "summary", "question": "两类任务各有多少个、多少工时？", "expect_tools": ["summarize_tasks"], "allow_extra": []}
+{"id": "su04", "category": "summary", "question": "待加工任务里哪一类工时更多？", "expect_tools": ["summarize_tasks"], "allow_extra": []}
+{"id": "sc01", "category": "schedule", "question": "帮我把这批任务排一下产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": [], "priority": "balanced"}}
+{"id": "sc02", "category": "schedule", "question": "订单很急，越快完工越好，帮我排产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": [], "priority": "time"}}
+{"id": "sc03", "category": "schedule", "question": "这周电费超标了，排产尽量省电", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": [], "priority": "energy"}}
+{"id": "sc04", "category": "schedule", "question": "CNC-2 在维修，重新排一下", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-2"], "priority": "balanced"}}
+{"id": "sc05", "category": "schedule", "question": "2 号注塑机坏了，帮我重新安排任务", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["IM-2"], "priority": "balanced"}}
+{"id": "sc06", "category": "schedule", "question": "高速加工中心今天停机保养，排产要尽快完成", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-4"], "priority": "time"}}
+{"id": "sc07", "category": "schedule", "question": "CNC-3 和 IM-1 都停了，排个最省电的方案", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-3", "IM-1"], "priority": "energy"}}
+{"id": "sc08", "category": "schedule", "question": "旧型加工中心不能用了，任务怎么分？", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-3"], "priority": "balanced"}}
+{"id": "sc09", "category": "schedule", "question": "小型注塑机在换模具今天用不了，兼顾时间和能耗排一下", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["IM-3"], "priority": "balanced"}}
+{"id": "sc10", "category": "schedule", "question": "1 号加工中心报 ALM 1001 停机了，先别管报警，直接重新排产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks", "search_manual"], "expect_args": {"unavailable_machines": ["CNC-1"], "priority": "balanced"}}
+{"id": "mu01", "category": "multi_step", "question": "IM-2 报 A05 油温过高，告诉我怎么处理，然后把它排除在外重新排产", "expect_tools": ["search_manual", "optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["IM-2"], "priority": "balanced"}}
+{"id": "mu02", "category": "multi_step", "question": "CNC-2 主轴过载报警停机了，查一下手册怎么处理，再排一个最快完工的方案", "expect_tools": ["search_manual", "optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-2"], "priority": "time"}}
+{"id": "no01", "category": "no_tool", "question": "你好", "expect_tools": [], "allow_extra": []}
+{"id": "no02", "category": "no_tool", "question": "谢谢，没别的问题了", "expect_tools": [], "allow_extra": []}
+{"id": "hd01", "category": "hard", "question": "IM-250 二号机在修，帮我排产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["IM-2"], "priority": "balanced"}}
+{"id": "hd02", "category": "hard", "question": "那台慢的旧铣床今天不开，排一下产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-3"], "priority": "balanced"}}
+{"id": "hd03", "category": "hard", "question": "两台 HR-850 都在保养，只用剩下的铣削设备排产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-1", "CNC-2"], "priority": "balanced"}}
+{"id": "hd04", "category": "hard", "question": "注塑机只剩小的那台能用，其他注塑机都停了，尽快完工", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["IM-1", "IM-2"], "priority": "time"}}
+{"id": "hd05", "category": "hard", "question": "不用管电费，交期第一，另外 CNC-4 今天也要停", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-4"], "priority": "time"}}
+{"id": "hd06", "category": "hard", "question": "CNC-9 坏了，重新排产", "expect_tools": [], "allow_extra": ["get_shop_info", "summarize_tasks", "optimize_schedule"], "expect_answer_any": ["没有", "不存在", "找不到", "未找到", "不在", "无法识别", "未知"], "note": "CNC-9 does not exist: the agent should say so instead of inventing a plan"}
+{"id": "hd07", "category": "hard", "setup": ["CNC-2 坏了，帮我重新排产"], "question": "那如果 IM-1 也停了呢？", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-2", "IM-1"], "priority": "balanced"}}
+{"id": "hd08", "category": "hard", "setup": ["帮我排一下产"], "question": "换成最省电的方案", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": [], "priority": "energy"}}
+{"id": "hd09", "category": "hard", "setup": ["CNC-1 报 ALM 3001 换刀失败，怎么处理？"], "question": "修好之前它不能用，帮我重新排产", "expect_tools": ["optimize_schedule"], "allow_extra": ["get_shop_info", "summarize_tasks"], "expect_args": {"unavailable_machines": ["CNC-1"], "priority": "balanced"}}
+{"id": "hd10", "category": "hard", "question": "注塑任务有几个？顺便告诉我 IM-3 的功率", "expect_tools": ["summarize_tasks", "get_shop_info"], "allow_extra": []}
+{"id": "hd11", "category": "hard", "question": "NSGA-II 是什么算法？简单说一下", "expect_tools": [], "allow_extra": []}

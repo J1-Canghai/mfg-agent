@@ -36,7 +36,9 @@ answer with citations / schedule + trade-off explanation
 | `eval_rag.py` | Retrieval evaluation on hand-written questions phrased differently from the manuals: hit@1, hit@3, MRR |
 | `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion |
 | `run_experiments.py` | Retrieval comparison: chunk size 200 / 400 / 800 × vector / BM25 / hybrid on the 50 evaluation questions; writes `data/exp/results.md` |
-| `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs), 50 evaluation questions and 5 unanswerable questions |
+| `run_agent_eval.py` | Agent evaluation: runs 43 requests through the full agent loop with real tool execution (multi-turn items replay earlier turns first) and reports tool selection, argument accuracy, retries, fabricated numbers and extra calls; writes `data/exp/agent_eval.md` |
+| `agent_score.py` | Scoring for the agent evaluation: tool-set match (required vs. allowed tools) and `optimize_schedule` argument match, with self-tests |
+| `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs), 50 retrieval questions, 5 unanswerable questions and 43 agent requests (`eval_agent.jsonl`) |
 
 ## Run it
 
@@ -79,6 +81,30 @@ What I learned:
 
 Takeaway: whether to add BM25 depends on how real users ask. It should help with alarm codes and part numbers; for paraphrased questions, embeddings already do well. Next I would try weighted RRF or a reranker, and test on real manuals and real user questions.
 
+**Agent evaluation (`run_agent_eval.py`, 43 requests, qwen-plus, one run each).** 32 basic requests (manual lookup, shop info, task summary, scheduling, two-step, no tool needed) plus 11 harder ones: machines referred to by description ("那台慢的旧铣床", "IM-250 二号机"), a machine that does not exist ("CNC-9 坏了"), three multi-turn follow-ups ("那如果 IM-1 也停了呢？"), and a request that needs two tools.
+
+| | tool selection | schedule args (final) | schedule args (1st try) | fabricated answers | avg extra tool calls | avg latency |
+|---|---|---|---|---|---|---|
+| before | 98% (42/43) | 90% (18/20) | 75% (15/20) | 3 | 0.6 | 9.9 s |
+| after | **100%** (43/43) | **100%** (20/20) | **100%** (20/20) | **0** | 0.4 | 9.3 s |
+
+"1st try" scores the first `optimize_schedule` call, before any tool error made the model retry. "Fabricated" means the answer quotes kWh figures although no scheduling call in that turn used valid machine ids.
+
+What I found before the fix:
+
+- **The model invented machine ids from machine names.** "2 号注塑机" became `IM-250-2` (the model name plus a number), even though it had just called `get_shop_info`, which lists the real id `IM-2`. Descriptions were also misread: "那台慢的旧铣床" was first mapped to `CNC-1` instead of the slow `CNC-3`.
+- **After a tool error it sometimes made up a result.** For `IM-250-2` the tool returned `unknown machines`. Instead of retrying, the model wrote "已按 IM-2 重新优化：38.2 小时，496.8 kWh". Those numbers came from no tool call (real plans are around 1,300 kWh). For "CNC-9 坏了" it correctly said CNC-9 does not exist, then still reported a plan with invented numbers. My first answer check only looked for "不存在" and passed that answer; I only caught it by reading the answers, which is why I added the fabrication check.
+- **Results were not stable across runs.** The same `IM-250-2` request was retried correctly in one run and fabricated in the next.
+- A 100% score on the first 32 requests was not a sign of a strong agent. Those requests used exact machine ids, so they were too easy.
+
+The fix:
+
+1. The `unavailable_machines` schema is built from `shop.json`: an `enum` of the 7 valid ids, plus an id → name / type / speed list in the description. The model can only pick real ids and can match "slow old mill" to the right machine.
+2. An unknown-id error now returns the list of valid machines, so a retry has what it needs.
+3. A prompt rule: after a tool error, never write schedule numbers. Either call again with corrected arguments or report the error.
+
+Caveats: one run per setup on 43 requests that I wrote and that the fix was designed against, so "after" is an upper bound, not a general accuracy. The enum works because the shop has 7 machines; a real plant with hundreds would need a lookup tool instead. One remaining flaw: for CNC-9 the fixed agent answered without calling any tool but cited `get_shop_info` as its source (it read the machine list from the schema), so citation accuracy is not measured yet.
+
 **Scheduling (`optimizer.py`):** when IM-2 is taken offline, molding becomes the bottleneck. The recommended plan moves from 21.5 h / 1324.1 kWh to 33.0 h / 1276.7 kWh.
 
 ![Pareto front](pareto.png)
@@ -91,5 +117,6 @@ Built with AI-assisted coding (Claude Code). I chose the problem and the archite
 
 - The three manuals are **synthetic sample documents** written for this project. Next step: real public equipment manuals (PDF parsing, page-level citations).
 - The 50 evaluation questions were written by the same author as the manuals, which biases the evaluation. Next steps: reranking, weighted fusion, answer-level grading, and a refusal test on `data/eval_unanswerable.jsonl`.
+- The agent evaluation uses single runs at temperature 0.2 on author-written requests. Next steps: repeat each request several times to measure variance, add more paraphrased and multi-turn requests, and check that cited sources match the tools actually called.
 - The scheduling model is simplified: jobs are independent, with no sequence-dependent setup or due dates.
 - Planned: FastAPI endpoint and Docker image.

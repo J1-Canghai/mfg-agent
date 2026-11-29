@@ -32,7 +32,9 @@ SYSTEM_PROMPT = """你是制造车间的智能助手，可以使用三个工具�
 2. 排产结果要说明：推荐方案的完工时间和能耗、它在 Pareto 前沿上的取舍（和工具返回的 fastest、lowest_energy 两个方案比较），以及每台设备分到哪些任务。
    数字只能用工具返回的，不要自己推算前沿上的最快或最省电方案
 3. 用户说某台设备坏了、停机、在维修，就把它放进 unavailable_machines 重新优化，并和之前的结果对比
-4. 用中文，简洁，分点"""
+4. 工具返回 error 时，不许写任何完工时间、能耗等排产数字：要么改正参数重新调用，要么把错误告诉用户。
+   用户说的设备在车间里不存在，就直说，不要假装排过产
+5. 用中文，简洁，分点"""
 
 
 def summarize_tasks():
@@ -45,6 +47,27 @@ def summarize_tasks():
         result[t]["count"] += 1
         result[t]["hours"] += task["hours"]
     return result
+
+
+def machine_schema():
+    """Build the unavailable_machines schema from shop.json, so the model can only pick real ids."""
+    machines = load_shop()["machines"]
+
+    # 1. 所有合法编号的列表，例如 ["CNC-1", "CNC-2", ..., "IM-3"]
+    ids = [m["id"] for m in machines]
+
+    # 2. 编号和设备的对照，拼成一段文字，例如 "CNC-1=HR-850 加工中心 1 号（铣削，速度 1.0）；CNC-2=..."
+    #    类型和速度也要写上，模型才能理解"慢的旧铣床""小型注塑机"这种说法
+    pairs = "；".join(
+        f"{m['id']}={m['name']}（{m['type']}，速度 {m['speed']}）" for m in machines
+    )
+
+    # 3. enum 限定模型只能从 ids 里选；description 里放对照表
+    return {
+        "type": "array",
+        "items": {"type": "string", "enum": ids},
+        "description": "停机、故障或维修中的设备编号，只能从这些里选：" + pairs,
+    }
 
 
 TOOLS = [
@@ -81,11 +104,7 @@ TOOLS = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "unavailable_machines": {
-                        "type": "array",
-                        "items": {"type": "string"},
-                        "description": "停机、故障或维修中的设备编号，例如 ['CNC-2']",
-                    },
+                    "unavailable_machines": machine_schema(),
                     "priority": {
                         "type": "string",
                         "enum": ["balanced", "time", "energy"],

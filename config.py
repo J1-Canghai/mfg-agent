@@ -11,11 +11,11 @@ from openai import OpenAI
 EMBED_MODEL = "text-embedding-v4"
 
 DASHSCOPE_URL = os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
-embed_client = OpenAI(api_key=os.getenv("DASHSCOPE_API_KEY"), base_url=DASHSCOPE_URL)
+embed_client = OpenAI(api_key=os.getenv("DASHSCOPE_API_KEY"), base_url=DASHSCOPE_URL, timeout=60)
 
 CHAT_PROVIDER = os.getenv("CHAT_PROVIDER", "dashscope")
 if CHAT_PROVIDER == "deepseek":
-    chat_client = OpenAI(api_key=os.getenv("DEEPSEEK_API_KEY"), base_url="https://api.deepseek.com")
+    chat_client = OpenAI(api_key=os.getenv("DEEPSEEK_API_KEY"), base_url="https://api.deepseek.com", timeout=60)
     CHAT_MODEL = os.getenv("CHAT_MODEL", "deepseek-chat")
 else:
     chat_client = embed_client
