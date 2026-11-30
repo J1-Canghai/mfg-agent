@@ -37,6 +37,7 @@ answer with citations / schedule + trade-off explanation
 | `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion |
 | `run_experiments.py` | Retrieval comparison: chunk size 200 / 400 / 800 × vector / BM25 / hybrid on the 50 evaluation questions; writes `data/exp/results.md` |
 | `run_agent_eval.py` | Agent evaluation: runs 43 requests through the full agent loop with real tool execution (multi-turn items replay earlier turns first) and reports tool selection, argument accuracy, retries, fabricated numbers and extra calls; writes `data/exp/agent_eval.md` |
+| `analyze_logs.ipynb` | Pandas analysis of the two evaluation runs: tokens / latency / tool calls per category, token cost of the fix, model vs. tool time, problem items; writes `data/exp/log_analysis.md` and `log_analysis.png` |
 | `agent_score.py` | Scoring for the agent evaluation: tool-set match (required vs. allowed tools) and `optimize_schedule` argument match, with self-tests |
 | `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs), 50 retrieval questions, 5 unanswerable questions and 43 agent requests (`eval_agent.jsonl`) |
 
@@ -104,6 +105,29 @@ The fix:
 3. A prompt rule: after a tool error, never write schedule numbers. Either call again with corrected arguments or report the error.
 
 Caveats: one run per setup on 43 requests that I wrote and that the fix was designed against, so "after" is an upper bound, not a general accuracy. The enum works because the shop has 7 machines; a real plant with hundreds would need a lookup tool instead. One remaining flaw: for CNC-9 the fixed agent answered without calling any tool but cited `get_shop_info` as its source (it read the machine list from the schema), so citation accuracy is not measured yet.
+
+**Log analysis (`analyze_logs.ipynb`, Pandas).** Where do the agent's time and tokens go, and what did the fix cost? Uses the per-request rows of both evaluation runs above (43 + 43). Tool time was measured by re-running every logged tool call locally; model time = total latency − tool time.
+
+| category | n | avg tokens before → after | change | avg latency after | of which tools |
+|---|---|---|---|---|---|
+| no_tool | 2 | 882 → 1152 | +31% | 2.4 s | 0% |
+| summary | 4 | 1733 → 2278 | +31% | 2.5 s | 0% |
+| shop_info | 5 | 2485 → 3438 | +38% | 4.1 s | 0% |
+| manual | 9 | 2702 → 3234 | +20% | 6.3 s | 8% |
+| schedule | 10 | 4458 → 4429 | −1% | 14.2 s | 22% |
+| hard | 11 | 4822 → 4808 | 0% | 11.6 s | 20% |
+| multi_step | 2 | 4682 → 7903 | +69% | 18.2 s | 23% |
+| **all** | 43 | 3545 → 3970 | **+12%** | 9.3 s (was 9.9) | |
+
+What it shows:
+
+- **The fix is not free.** The enum and the id → name list are part of the tool schema, which is sent with every request. Requests that call no tool at all went up by about 270 tokens, which is roughly the size of that fixed overhead. Lookup-type requests became 20–38% more expensive.
+- **Scheduling requests did not get more expensive, because they stopped retrying.** Average tool calls dropped from 2.3 to 2.0 (schedule) and 1.7 to 1.5 (hard); the saved retry rounds cancel the larger schema. Overall: +12% tokens, −6% latency, and no fabricated answers.
+- **Latency is mostly model rounds, not tools.** Even for scheduling, NSGA-II takes about 3 s of 14 s; 77–100% of the time is LLM calls. Making the optimizer faster would barely help; cutting model rounds would. One candidate: the model still calls `get_shop_info` before most scheduling requests, although the schema now already lists the machines.
+- Latency correlates 0.81 with the number of tool calls and 0.96 with tool time. The second number looks like "tools are slow", but the time split shows otherwise: requests that run the optimizer also need more model rounds. Correlation alone would have pointed at the wrong fix.
+- multi_step tokens rose 69% with the same number of tool calls. With only 2 requests and one run I have not explained this yet.
+
+![log analysis](data/exp/log_analysis.png)
 
 **Scheduling (`optimizer.py`):** when IM-2 is taken offline, molding becomes the bottleneck. The recommended plan moves from 21.5 h / 1324.1 kWh to 33.0 h / 1276.7 kWh.
 
