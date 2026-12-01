@@ -47,7 +47,7 @@ def vector_search(question, q_vec, chunks, vectors, k):
 def load_methods():
     methods = {"vector": vector_search}
     try:
-        from hybrid import BM25, hybrid_search, tokenize
+        from hybrid import get_bm25, hybrid_search, tokenize
     except ImportError as e:
         print(f"hybrid.py not ready ({e}); running vector only\n")
         return methods
@@ -56,8 +56,7 @@ def load_methods():
         return methods
 
     def bm25_search(question, q_vec, chunks, vectors, k):
-        bm25 = BM25([tokenize(c["text"]) for c in chunks])
-        scores = bm25.scores(tokenize(question))
+        scores = get_bm25(chunks).scores(tokenize(question))
         return list(np.argsort(scores)[::-1][:k])
 
     methods["bm25"] = bm25_search

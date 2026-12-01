@@ -4,6 +4,8 @@ run_experiments.py imports tokenize, BM25 and hybrid_search from here,
 so keep these names and signatures.
 """
 
+import re
+
 import jieba
 import numpy as np
 
@@ -15,7 +17,7 @@ STOP = {"的", "了", "是", "什么", "怎么", "怎么办", "能", "不能", "
 
 
 def tokenize(text):
-    w = jieba.lcut(text)
+    w = jieba.lcut(text.lower())  # lower() so "Spindle" matches "spindle"
     return [i for i in w if i.strip() and i.isalnum() and i not in STOP]
 
 
@@ -58,14 +60,34 @@ def rrf(rankings, k=60):
     return sorted(scores, key=scores.get, reverse=True)
 
 
+_bm25_cache = {"chunks": None, "bm25": None}
+
+
+def get_bm25(chunks):
+    """Build the BM25 index once per chunk list instead of once per question."""
+    if _bm25_cache["chunks"] is not chunks:
+        _bm25_cache["chunks"] = chunks
+        _bm25_cache["bm25"] = BM25([tokenize(c["text"]) for c in chunks])
+    return _bm25_cache["bm25"]
+
+
+def is_chinese(text):
+    """True if the text contains a Chinese character. The manuals are English, so a
+    Chinese question shares almost no words with them and BM25's ranking is noise."""
+    return re.search(r"[\u4e00-\u9fff]", text) is not None
+
+
 def hybrid_search(question, q_vec, chunks, vectors, k=5):
     """Top-k chunk indices: top-20 by cosine and top-20 by BM25, merged with RRF."""
     vec_scores = vectors @ q_vec
     vec_rank = list(np.argsort(vec_scores)[::-1][:20])
 
-    docs = [tokenize(c["text"]) for c in chunks]
-    bm25 = BM25(docs)
-    bm25_scores = bm25.scores(tokenize(question))
+    # (zzh) write 2 lines here:
+    #   if the question is Chinese (use is_chinese), skip BM25:
+    #   return the first k items of vec_rank
+    if is_chinese(question):
+        return vec_rank[:k]
+    bm25_scores = get_bm25(chunks).scores(tokenize(question))
     bm25_rank = list(np.argsort(bm25_scores)[::-1][:20])
 
     merged = rrf([vec_rank, bm25_rank])

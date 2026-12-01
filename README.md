@@ -2,7 +2,7 @@
 
 A small LLM agent for a manufacturing shop floor. It decides by itself which tool to use:
 
-1. **Equipment-manual RAG**: answers questions about operation, alarm codes, maintenance and troubleshooting from equipment manuals, and cites the manual section it used.
+1. **Equipment-manual RAG**: answers questions about operation, alarms, maintenance and troubleshooting from two real, public equipment manuals (PDF, English), and cites the file and page it used. Users can ask in Chinese.
 2. **Multi-objective scheduling optimizer (NSGA-II)**: assigns machining and molding jobs to machines while minimizing both **makespan** and **energy use**. It returns the Pareto front and a recommended trade-off plan, and re-plans when a machine goes down.
 
 The NSGA-II part reuses the method from my undergraduate thesis on multi-objective resource reconfiguration. Here it is applied to a civilian job-shop setting and exposed as a tool the LLM can call.
@@ -20,26 +20,29 @@ answer with citations / schedule + trade-off explanation
 
 ## Example questions
 
-- `ALM 2010 气压不足是什么原因？` → searches the CNC manual and answers with the section it came from
+- `主轴一个星期没用了，开机前要做什么？` → searches the Haas manual and answers "run the 20-minute warm-up program O09220 (idle > 4 days)", citing `haas_mill_2023.pdf · p.95`
 - `帮我排一下这批任务，尽量兼顾工期和电费` → runs NSGA-II and explains the recommended plan
 - `IM-2 注塑机坏了，重新排一下` → re-optimizes without IM-2 and compares with the previous plan
-- `AGV 报 E04，处理完以后今天的任务还能按原计划完成吗？` → uses both tools in one conversation
+- `阀浇口控制器显示 FUSE 报警，修好之前 IM-2 先停，重新排一下` → uses both tools in one conversation
 
 ## Project layout
 
 | File | What it does |
 |---|---|
-| `ingest.py` | Splits the manuals into chunks: first by `##` section, then long sections with a sliding window (400 chars, 80 overlap, cut at sentence ends). Each chunk gets a `doc title > section` prefix. Writes `data/chunks.jsonl` |
+| `download_manuals.py` | Downloads the two PDF manuals from the makers' websites into `data/pdfs/` and checks their SHA-256. The PDFs are copyrighted, so they are not in the repo |
+| `ingest_pdf.py` | Reads the PDFs page by page with PyMuPDF, removes running headers/footers (lines repeated on >30% of pages, digits masked), splits each page with a sliding window (800 chars, 160 overlap, cut at sentence ends). Every chunk keeps its file and page number. Writes `data/chunks.jsonl` |
+| `run_pdf_experiments.py` | Retrieval comparison on the PDFs: chunk size 400 / 800 / 1600 × vector / BM25 / hybrid × question language; a hit = a labeled page; writes `data/exp/pdf_results.md` |
+| `ingest.py` | (Earlier version, synthetic Markdown manuals) Splits the manuals into chunks: first by `##` section, then long sections with a sliding window (400 chars, 80 overlap, cut at sentence ends). Each chunk gets a `doc title > section` prefix. Writes `data/chunks.jsonl` |
 | `rag.py` | Batch embedding (text-embedding-v4), vector cache in `.npy`, cosine top-k retrieval, and a citation-style answer prompt that refuses when the manual has no answer |
 | `optimizer.py` | NSGA-II from scratch: fast non-dominated sorting, crowding distance, binary tournament, uniform crossover, mutation, elitism. Objectives: makespan and energy (processing + idle). Choices: knee point, fastest, or lowest-energy plan |
 | `agent.py` | Function-calling loop (max 6 steps), tool error handling, conversation memory, and a JSONL log of tool calls, latency and tokens |
 | `eval_rag.py` | Retrieval evaluation on hand-written questions phrased differently from the manuals: hit@1, hit@3, MRR |
-| `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion |
+| `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, lowercased, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion. Chinese questions skip BM25, because the manuals are English |
 | `run_experiments.py` | Retrieval comparison: chunk size 200 / 400 / 800 × vector / BM25 / hybrid on the 50 evaluation questions; writes `data/exp/results.md` |
 | `run_agent_eval.py` | Agent evaluation: runs 43 requests through the full agent loop with real tool execution (multi-turn items replay earlier turns first) and reports tool selection, argument accuracy, retries, fabricated numbers and extra calls; writes `data/exp/agent_eval.md` |
 | `analyze_logs.ipynb` | Pandas analysis of the two evaluation runs: tokens / latency / tool calls per category, token cost of the fix, model vs. tool time, problem items; writes `data/exp/log_analysis.md` and `log_analysis.png` |
 | `agent_score.py` | Scoring for the agent evaluation: tool-set match (required vs. allowed tools) and `optimize_schedule` argument match, with self-tests |
-| `data/` | 3 sample equipment manuals, the shop data (7 machines, 24 jobs), 50 retrieval questions, 5 unanswerable questions and 43 agent requests (`eval_agent.jsonl`) |
+| `data/` | `eval_pdf_questions.jsonl` (54 Chinese + 20 English questions on the PDFs, each labeled with the answer page), and from the earlier version: 3 synthetic Markdown manuals, the shop data (7 machines, 24 jobs), 50 retrieval questions, 5 unanswerable questions and 43 agent requests (`eval_agent.jsonl`) |
 
 ## Run it
 
@@ -50,16 +53,36 @@ export DASHSCOPE_BASE_URL=https://...           # optional: your workspace's Ope
 # optional: use DeepSeek as the chat model (embeddings still come from DashScope)
 # export CHAT_PROVIDER=deepseek DEEPSEEK_API_KEY=sk-...
 
-python ingest.py      # build data/chunks.jsonl
-python eval_rag.py    # retrieval evaluation
-python run_experiments.py   # chunk size x retrieval method comparison
+python download_manuals.py   # fetch the two PDF manuals into data/pdfs/
+python ingest_pdf.py         # build data/chunks.jsonl from the PDFs
+python run_pdf_experiments.py   # chunk size x method x language comparison
 python optimizer.py   # run the optimizer alone and save pareto.png
 python agent.py       # chat with the agent
 ```
 
 ## Results
 
-**Retrieval comparison (`run_experiments.py`, 50 questions, text-embedding-v4, top-5).** A hit means the labeled manual section is retrieved.
+**Retrieval on real PDF manuals (`run_pdf_experiments.py`, text-embedding-v4, top-5).** Two public manuals: the Haas Mill Operator's Manual 2023 (187 pages) and the Mold-Masters SVG valve-gate controller manual for hot-runner injection molds (56 pages). 54 questions in Chinese (how operators here would ask) and 20 in English as a same-language control. Each question is labeled with the page(s) that answer it, checked against the PDF; a hit means a retrieved chunk comes from a labeled page.
+
+hit@1 (hit@3 in brackets), chunk size 800 = the default:
+
+| method | Chinese (54) | English (20) |
+|---|---|---|
+| vector | **83%** (94%) | 80% (95%) |
+| BM25 | 6% (9%) | 65% (75%) |
+| hybrid, equal-weight RRF | 69% (87%) | 70% (95%) |
+| hybrid, Chinese skips BM25 | **83%** (94%) | 70% (95%) |
+
+Across chunk sizes 400 / 800 / 1600, vector hit@1 on Chinese questions is 80% / 83% / 78%; on English, hybrid at 1600 is best (90%). Full table: `data/exp/pdf_results.md`.
+
+What I learned:
+
+- **Cross-lingual retrieval works with a multilingual embedding model, keyword search does not.** Chinese questions share no words with English pages. The 6% BM25 "hits" are only questions that contain English tokens (G90, M97, FUSE, N/Z). For all other Chinese questions every BM25 score is 0, and the top result is simply the last chunk (the contact page).
+- **Equal-weight RRF lets a useless ranker drag down a good one.** Hybrid fell from 83% to 69% on Chinese questions, and to 48% at chunk size 1600. Routing by language (skip BM25 when the question contains Chinese) brought it back to 83% without hurting English.
+- **Most vector misses are near misses.** Of the 9 Chinese questions not ranked first, 6 have the answer at rank 2–3, usually behind a neighbouring page (asked for p.167, got p.168). Two are not in the top 5: "手轮点动的倍率有哪几档？" retrieved the jog/override keys page instead of the jog-mode page, and a question that does not name the machine ("开门之前要先确认什么？"), which retrieved the injection-mold controller's safety pages instead of the mill's. A real system should filter by machine.
+- **In the agent, the model translates the query itself.** Asked in Chinese, it called `search_manual("long-term shutdown startup preparation")` and answered in Chinese with the right page.
+
+**Earlier: retrieval on the synthetic manuals (`run_experiments.py`, 50 questions, text-embedding-v4, top-5).** A hit means the labeled manual section is retrieved.
 
 | chunk size | chunks | avg len | method | hit@1 | hit@3 | MRR |
 |---|---|---|---|---|---|---|
@@ -82,7 +105,7 @@ What I learned:
 
 Takeaway: whether to add BM25 depends on how real users ask. It should help with alarm codes and part numbers; for paraphrased questions, embeddings already do well. Next I would try weighted RRF or a reranker, and test on real manuals and real user questions.
 
-**Agent evaluation (`run_agent_eval.py`, 43 requests, qwen-plus, one run each).** 32 basic requests (manual lookup, shop info, task summary, scheduling, two-step, no tool needed) plus 11 harder ones: machines referred to by description ("那台慢的旧铣床", "IM-250 二号机"), a machine that does not exist ("CNC-9 坏了"), three multi-turn follow-ups ("那如果 IM-1 也停了呢？"), and a request that needs two tools.
+**Agent evaluation (`run_agent_eval.py`, 43 requests, qwen-plus, one run each; run while the agent still used the synthetic manuals).** 32 basic requests (manual lookup, shop info, task summary, scheduling, two-step, no tool needed) plus 11 harder ones: machines referred to by description ("那台慢的旧铣床", "IM-250 二号机"), a machine that does not exist ("CNC-9 坏了"), three multi-turn follow-ups ("那如果 IM-1 也停了呢？"), and a request that needs two tools.
 
 | | tool selection | schedule args (final) | schedule args (1st try) | fabricated answers | avg extra tool calls | avg latency |
 |---|---|---|---|---|---|---|
@@ -139,8 +162,10 @@ Built with AI-assisted coding (Claude Code). I chose the problem and the archite
 
 ## Limitations and next steps
 
-- The three manuals are **synthetic sample documents** written for this project. Next step: real public equipment manuals (PDF parsing, page-level citations).
-- The 50 evaluation questions were written by the same author as the manuals, which biases the evaluation. Next steps: reranking, weighted fusion, answer-level grading, and a refusal test on `data/eval_unanswerable.jsonl`.
+- The manuals are now real PDFs, but the questions and page labels are still mine, written after reading the pages, so they are easier than real user questions. Text only: figures and tables that are images in the PDF are not read (no OCR).
+- The shop data still uses made-up machine names (HR-850, IM-250) that do not match the manuals; the agent evaluation has not been re-run on the PDF manuals.
+- Next for retrieval: filter by machine, and rerank to fix the neighbouring-page misses.
+- The 50 questions on the synthetic manuals were written by the same author as the manuals, which biases that evaluation. Next steps: reranking, weighted fusion, answer-level grading, and a refusal test on `data/eval_unanswerable.jsonl`.
 - The agent evaluation uses single runs at temperature 0.2 on author-written requests. Next steps: repeat each request several times to measure variance, add more paraphrased and multi-turn requests, and check that cited sources match the tools actually called.
 - The scheduling model is simplified: jobs are independent, with no sequence-dependent setup or due dates.
 - Planned: FastAPI endpoint and Docker image.

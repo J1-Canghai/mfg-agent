@@ -7,3 +7,4 @@ data/agent_log.jsonl
 local_setup.sh
 eval_output.txt
 data/exp/agent_eval_log.jsonl
+data/pdfs/

@@ -1,0 +1,74 @@
+{"id": "zh-01", "lang": "zh", "question": "机床运动的时候能不能把手伸进加工区？什么情况下才算安全？", "source": "haas_mill_2023.pdf", "pages": [19]}
+{"id": "zh-02", "lang": "zh", "question": "开门之前要先确认什么？停电的时候要注意什么？", "source": "haas_mill_2023.pdf", "pages": [19]}
+{"id": "zh-03", "lang": "zh", "question": "排屑器卡住了怎么处理？", "source": "haas_mill_2023.pdf", "pages": [20]}
+{"id": "zh-04", "lang": "zh", "question": "刀库和主轴卡住了，应该按哪个键恢复？", "source": "haas_mill_2023.pdf", "pages": [20, 86, 94]}
+{"id": "zh-05", "lang": "zh", "question": "门安全联锁怎么验证是好的？", "source": "haas_mill_2023.pdf", "pages": [20]}
+{"id": "zh-06", "lang": "zh", "question": "防护窗的 Lexan 玻璃多久要换一次？", "source": "haas_mill_2023.pdf", "pages": [20]}
+{"id": "zh-07", "lang": "zh", "question": "这台铣床对车间温度和湿度有什么要求？", "source": "haas_mill_2023.pdf", "pages": [21]}
+{"id": "zh-08", "lang": "zh", "question": "正常加工时操作位置的噪声大概有多大？", "source": "haas_mill_2023.pdf", "pages": [21]}
+{"id": "zh-09", "lang": "zh", "question": "晚上没人看着的时候能让机床自己跑吗？要做哪些准备？", "source": "haas_mill_2023.pdf", "pages": [22]}
+{"id": "zh-10", "lang": "zh", "question": "设置模式锁住的时候开着门能不能用手轮点动？", "source": "haas_mill_2023.pdf", "pages": [23]}
+{"id": "zh-11", "lang": "zh", "question": "手动按主轴正转时弹出警告，说转速太高，是怎么回事？", "source": "haas_mill_2023.pdf", "pages": [26]}
+{"id": "zh-12", "lang": "zh", "question": "切削液能不能直接用自来水？", "source": "haas_mill_2023.pdf", "pages": [28]}
+{"id": "zh-13", "lang": "zh", "question": "能不能用纯矿物油当切削液？", "source": "haas_mill_2023.pdf", "pages": [28]}
+{"id": "zh-14", "lang": "zh", "question": "机床上黄色三角形和红色带斜杠圆圈的标签分别是什么意思？", "source": "haas_mill_2023.pdf", "pages": [29]}
+{"id": "zh-15", "lang": "zh", "question": "想看机床以前出过哪些报警，在哪里看？", "source": "haas_mill_2023.pdf", "pages": [59]}
+{"id": "zh-16", "lang": "zh", "question": "想给下一班的操作工留个言，控制器上怎么弄？", "source": "haas_mill_2023.pdf", "pages": [59]}
+{"id": "zh-17", "lang": "zh", "question": "刀具寿命到了想自动换备用刀，用什么功能？", "source": "haas_mill_2023.pdf", "pages": [54]}
+{"id": "zh-18", "lang": "zh", "question": "手轮点动的倍率有哪几档？", "source": "haas_mill_2023.pdf", "pages": [77]}
+{"id": "zh-19", "lang": "zh", "question": "刀具长度补偿怎么用纸片对刀？", "source": "haas_mill_2023.pdf", "pages": [80]}
+{"id": "zh-20", "lang": "zh", "question": "设工件零点时为什么不能连按三次 PART ZERO SET？", "source": "haas_mill_2023.pdf", "pages": [82]}
+{"id": "zh-21", "lang": "zh", "question": "伞形刀库装刀应该怎么装？能不能直接把刀放进刀盘？", "source": "haas_mill_2023.pdf", "pages": [84, 85]}
+{"id": "zh-22", "lang": "zh", "question": "换刀时松刀很慢或者松不开，可能是什么原因？", "source": "haas_mill_2023.pdf", "pages": [84]}
+{"id": "zh-23", "lang": "zh", "question": "伞形刀库卡刀了，处理步骤是什么？", "source": "haas_mill_2023.pdf", "pages": [86]}
+{"id": "zh-24", "lang": "zh", "question": "侧挂式刀库换刀中途出问题，怎么做换刀恢复？", "source": "haas_mill_2023.pdf", "pages": [94]}
+{"id": "zh-25", "lang": "zh", "question": "新机床第一次开机的步骤是什么？", "source": "haas_mill_2023.pdf", "pages": [95]}
+{"id": "zh-26", "lang": "zh", "question": "主轴放了一个星期没用，开机前要做什么？", "source": "haas_mill_2023.pdf", "pages": [95]}
+{"id": "zh-27", "lang": "zh", "question": "机床出了间歇性故障，怎么生成错误报告发给服务商？", "source": "haas_mill_2023.pdf", "pages": [96]}
+{"id": "zh-28", "lang": "zh", "question": "程序报错了，怎么快速定位到出错的那一行？", "source": "haas_mill_2023.pdf", "pages": [97]}
+{"id": "zh-29", "lang": "zh", "question": "新程序第一次跑，怕撞刀，有什么模式可以减少损失？", "source": "haas_mill_2023.pdf", "pages": [98]}
+{"id": "zh-30", "lang": "zh", "question": "程序跑到一半想停下来把刀移开，之后再接着跑，怎么操作？", "source": "haas_mill_2023.pdf", "pages": [100]}
+{"id": "zh-31", "lang": "zh", "question": "想在不让机床动的情况下检查程序走刀路径，用什么方法？", "source": "haas_mill_2023.pdf", "pages": [101]}
+{"id": "zh-32", "lang": "zh", "question": "G90 和 G91 有什么区别？", "source": "haas_mill_2023.pdf", "pages": [106]}
+{"id": "zh-33", "lang": "zh", "question": "换刀以后 G43 的 H 值应该怎么写？写错了会怎样？", "source": "haas_mill_2023.pdf", "pages": [109]}
+{"id": "zh-34", "lang": "zh", "question": "M97 和 M98 调用子程序有什么不一样？", "source": "haas_mill_2023.pdf", "pages": [111, 112]}
+{"id": "zh-35", "lang": "zh", "question": "怎么在程序里自己定义一个报警？报警号是多少？", "source": "haas_mill_2023.pdf", "pages": [132]}
+{"id": "zh-36", "lang": "zh", "question": "钻深孔应该用哪个固定循环？", "source": "haas_mill_2023.pdf", "pages": [173]}
+{"id": "zh-37", "lang": "zh", "question": "G41 和 G42 刀具半径补偿有什么区别？", "source": "haas_mill_2023.pdf", "pages": [167]}
+{"id": "zh-38", "lang": "zh", "question": "SVG 控制器是干什么用的？", "source": "moldmasters_svg.pdf", "pages": [5, 23]}
+{"id": "zh-39", "lang": "zh", "question": "控制器的工作环境温度和湿度要求是多少？", "source": "moldmasters_svg.pdf", "pages": [22]}
+{"id": "zh-40", "lang": "zh", "question": "维修前怎么做电气上锁挂牌？", "source": "moldmasters_svg.pdf", "pages": [18]}
+{"id": "zh-41", "lang": "zh", "question": "液压和气动的能量怎么上锁？", "source": "moldmasters_svg.pdf", "pages": [19]}
+{"id": "zh-42", "lang": "zh", "question": "控制器机柜里最高可能有多高的电压？", "source": "moldmasters_svg.pdf", "pages": [21, 28]}
+{"id": "zh-43", "lang": "zh", "question": "第一次用控制器，怎么新建一个模具？", "source": "moldmasters_svg.pdf", "pages": [30]}
+{"id": "zh-44", "lang": "zh", "question": "自动检测卡片失败了怎么办？", "source": "moldmasters_svg.pdf", "pages": [31]}
+{"id": "zh-45", "lang": "zh", "question": "用不上的区怎么关掉？", "source": "moldmasters_svg.pdf", "pages": [32]}
+{"id": "zh-46", "lang": "zh", "question": "握手信号的超时时间在哪里设？超时会怎样？", "source": "moldmasters_svg.pdf", "pages": [34]}
+{"id": "zh-47", "lang": "zh", "question": "阀浇口开闭可以按什么来触发？", "source": "moldmasters_svg.pdf", "pages": [35, 23]}
+{"id": "zh-48", "lang": "zh", "question": "螺杆位置传感器怎么标定？", "source": "moldmasters_svg.pdf", "pages": [38]}
+{"id": "zh-49", "lang": "zh", "question": "屏幕一会儿就黑了，怎么让它一直亮？", "source": "moldmasters_svg.pdf", "pages": [42, 27]}
+{"id": "zh-50", "lang": "zh", "question": "控制器卡上的保险丝是什么规格？", "source": "moldmasters_svg.pdf", "pages": [48]}
+{"id": "zh-51", "lang": "zh", "question": "屏幕上显示 FUSE 报警，应该怎么处理？", "source": "moldmasters_svg.pdf", "pages": [49]}
+{"id": "zh-52", "lang": "zh", "question": "所有区都显示 N/Z 是什么问题？", "source": "moldmasters_svg.pdf", "pages": [49]}
+{"id": "zh-53", "lang": "zh", "question": "出现 PINO 或 PINC 报警怎么排查？", "source": "moldmasters_svg.pdf", "pages": [49]}
+{"id": "zh-54", "lang": "zh", "question": "每路输出的额定电流和电压是多少？", "source": "moldmasters_svg.pdf", "pages": [51]}
+{"id": "en-01", "lang": "en", "question": "What should I check before opening the machine doors?", "source": "haas_mill_2023.pdf", "pages": [19]}
+{"id": "en-02", "lang": "en", "question": "How do I recover the tool changer after a jam?", "source": "haas_mill_2023.pdf", "pages": [20, 86, 94]}
+{"id": "en-03", "lang": "en", "question": "What are the allowed operating temperature and humidity for the mill?", "source": "haas_mill_2023.pdf", "pages": [21]}
+{"id": "en-04", "lang": "en", "question": "Can I use plain water as coolant?", "source": "haas_mill_2023.pdf", "pages": [28]}
+{"id": "en-05", "lang": "en", "question": "Where can I see the alarm history of the machine?", "source": "haas_mill_2023.pdf", "pages": [59]}
+{"id": "en-06", "lang": "en", "question": "How do I set the tool length offset by touching off with paper?", "source": "haas_mill_2023.pdf", "pages": [80]}
+{"id": "en-07", "lang": "en", "question": "Why must I not press PART ZERO SET three times when setting a work offset?", "source": "haas_mill_2023.pdf", "pages": [82]}
+{"id": "en-08", "lang": "en", "question": "The spindle has not been used for several days. What should I run first?", "source": "haas_mill_2023.pdf", "pages": [95]}
+{"id": "en-09", "lang": "en", "question": "How do I save an error report for my Haas dealer?", "source": "haas_mill_2023.pdf", "pages": [96]}
+{"id": "en-10", "lang": "en", "question": "Which mode reduces damage when running a new program for the first time?", "source": "haas_mill_2023.pdf", "pages": [98]}
+{"id": "en-11", "lang": "en", "question": "How do I stop a program, jog away, and resume it later?", "source": "haas_mill_2023.pdf", "pages": [100]}
+{"id": "en-12", "lang": "en", "question": "What is the difference between absolute and incremental positioning?", "source": "haas_mill_2023.pdf", "pages": [106]}
+{"id": "en-13", "lang": "en", "question": "What is the SVG controller used for?", "source": "moldmasters_svg.pdf", "pages": [5, 23]}
+{"id": "en-14", "lang": "en", "question": "How do I calibrate the screw position sensor?", "source": "moldmasters_svg.pdf", "pages": [38]}
+{"id": "en-15", "lang": "en", "question": "What triggers can open or close a valve gate?", "source": "moldmasters_svg.pdf", "pages": [35, 23]}
+{"id": "en-16", "lang": "en", "question": "The display shows FUSE. What should I do?", "source": "moldmasters_svg.pdf", "pages": [49]}
+{"id": "en-17", "lang": "en", "question": "Every zone shows N/Z. What is wrong?", "source": "moldmasters_svg.pdf", "pages": [49]}
+{"id": "en-18", "lang": "en", "question": "What fuse rating do the controller cards use?", "source": "moldmasters_svg.pdf", "pages": [48]}
+{"id": "en-19", "lang": "en", "question": "What is the rating of each output?", "source": "moldmasters_svg.pdf", "pages": [51]}
+{"id": "en-20", "lang": "en", "question": "How do I lock out electrical power before maintenance?", "source": "moldmasters_svg.pdf", "pages": [18]}
