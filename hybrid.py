@@ -82,9 +82,7 @@ def hybrid_search(question, q_vec, chunks, vectors, k=5):
     vec_scores = vectors @ q_vec
     vec_rank = list(np.argsort(vec_scores)[::-1][:20])
 
-    # (zzh) write 2 lines here:
-    #   if the question is Chinese (use is_chinese), skip BM25:
-    #   return the first k items of vec_rank
+    # the manuals are English, so BM25 adds only noise for Chinese questions
     if is_chinese(question):
         return vec_rank[:k]
     bm25_scores = get_bm25(chunks).scores(tokenize(question))

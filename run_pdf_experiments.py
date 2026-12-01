@@ -25,7 +25,6 @@ SHOW_MISSES = 800
 def rank_of_page(hits, item):
     """1-based rank of the first hit from a labeled page, or None if no hit is."""
     for rank, h in enumerate(hits, start=1):
-        # TODO(zzh) fill the blank: item["pages"] is a list such as [20, 86, 94]
         if h["source"] == item["source"] and h["page"] in item["pages"]:
             return rank
     return None

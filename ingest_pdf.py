@@ -31,10 +31,6 @@ def load_pages(path):
     """One dict per PDF page: {"source", "page", "text"}. Page numbers start at 1."""
     doc = pymupdf.open(path)
     pages = []
-    # TODO(zzh) fill the 3 blanks:
-    #   1. a built-in that gives (number, item) pairs while looping
-    #   2. the PyMuPDF page method that returns the page's plain text
-    #   3. the page number for this page
     for i, page in enumerate(doc, start=1):
         text = page.get_text()
         pages.append({"source": path.name, "page": i, "text": text})
