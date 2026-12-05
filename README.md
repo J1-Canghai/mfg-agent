@@ -36,6 +36,8 @@ answer with citations / schedule + trade-off explanation
 | `rag.py` | Batch embedding (text-embedding-v4), vector cache in `.npy`, cosine top-k retrieval, and a citation-style answer prompt that refuses when the manual has no answer |
 | `optimizer.py` | NSGA-II from scratch: fast non-dominated sorting, crowding distance, binary tournament, uniform crossover, mutation, elitism. Objectives: makespan and energy (processing + idle). Choices: knee point, fastest, or lowest-energy plan |
 | `agent.py` | Function-calling loop (max 6 steps), tool error handling, conversation memory, and a JSONL log of tool calls, latency and tokens |
+| `api.py` | FastAPI wrapper around the agent: `GET /health` and `POST /chat`. A `session_id` keeps a multi-turn conversation (history held in memory); a failed model call rolls back that turn and returns 502. Interactive docs at `/docs` |
+| `Dockerfile` | `python:3.12-slim` image that serves `api.py` with uvicorn on port 8000. API keys are passed at run time with `-e`, never baked into the image; `.dockerignore` leaves out the PDFs, experiment outputs and `.env` |
 | `eval_rag.py` | Retrieval evaluation on hand-written questions phrased differently from the manuals: hit@1, hit@3, MRR |
 | `hybrid.py` | BM25 keyword retrieval from scratch (jieba tokens, lowercased, stopword filter) and hybrid retrieval: vector top-20 + BM25 top-20 merged with Reciprocal Rank Fusion. Chinese questions skip BM25, because the manuals are English |
 | `run_experiments.py` | Retrieval comparison: chunk size 200 / 400 / 800 × vector / BM25 / hybrid on the 50 evaluation questions; writes `data/exp/results.md` |
@@ -58,6 +60,28 @@ python ingest_pdf.py         # build data/chunks.jsonl from the PDFs
 python run_pdf_experiments.py   # chunk size x method x language comparison
 python optimizer.py   # run the optimizer alone and save pareto.png
 python agent.py       # chat with the agent
+```
+
+### As an HTTP API
+
+```bash
+uvicorn api:app --reload        # then open http://127.0.0.1:8000/docs
+curl -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" \
+     -d '{"question": "What does alarm 253 mean?"}'
+# reply: {"session_id": "...", "answer": "...", "tool_calls": [...], "seconds": ...}
+# pass the same session_id with the next question to continue the conversation
+```
+
+### With Docker
+
+Run `ingest_pdf.py` once first: the image copies `data/chunks.jsonl`, plus `data/chunk_vectors.npy` if you have already asked a question locally (otherwise the container embeds the chunks on its first request).
+
+```bash
+docker build -t mfg-agent .
+docker run --rm -p 8000:8000 \
+  -e DASHSCOPE_API_KEY=$DASHSCOPE_API_KEY \
+  -e DASHSCOPE_BASE_URL=$DASHSCOPE_BASE_URL \
+  mfg-agent
 ```
 
 ## Results
@@ -168,4 +192,4 @@ Built with AI-assisted coding (Claude Code). I chose the problem and the archite
 - The 50 questions on the synthetic manuals were written by the same author as the manuals, which biases that evaluation. Next steps: reranking, weighted fusion, answer-level grading, and a refusal test on `data/eval_unanswerable.jsonl`.
 - The agent evaluation uses single runs at temperature 0.2 on author-written requests. Next steps: repeat each request several times to measure variance, add more paraphrased and multi-turn requests, and check that cited sources match the tools actually called.
 - The scheduling model is simplified: jobs are independent, with no sequence-dependent setup or due dates.
-- Planned: FastAPI endpoint and Docker image.
+- The API keeps sessions in process memory: they are lost on restart and not shared between workers. A real deployment would store them in Redis or a database, add authentication and rate limits, and stream the answer instead of waiting 6–15 s for the full reply.

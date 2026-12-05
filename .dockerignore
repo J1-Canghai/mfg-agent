@@ -1,0 +1,13 @@
+# Keep the image small and keep secrets out of it
+.venv/
+__pycache__/
+.git/
+.env
+.DS_Store
+local_setup.sh
+*.ipynb
+data/pdfs/
+data/exp/
+data/agent_log.jsonl
+eval_output.txt
+pareto.png
